@@ -20,6 +20,15 @@ class HostLocationTreeItem {
 }
 
 type Item = HostTreeItem | HostLocationTreeItem;
+type Arg = string | Item;
+
+function getHostname(arg: Arg): string {
+  return typeof arg === 'string' ? arg : arg.hostname;
+}
+
+function getLocation(arg: Arg): string | undefined {
+  return arg instanceof HostLocationTreeItem ? arg.location : undefined;
+}
 
 export class HostTreeDataProvider implements vscode.TreeDataProvider<Item> {
   private _onDidChangeTreeData = new vscode.EventEmitter<Item | undefined>();
@@ -42,9 +51,9 @@ export class HostTreeDataProvider implements vscode.TreeDataProvider<Item> {
       item.iconPath = new vscode.ThemeIcon('folder');
       item.contextValue = 'sshHostLocation';
       item.command = {
-        command: 'atom-remote.connectFromTree',
-        title: 'Connect',
-        arguments: [element.hostname],
+        command: 'atom-remote.reopenLocation',
+        title: 'Reopen',
+        arguments: [element.hostname, element.location],
       };
       return item;
     }
@@ -79,19 +88,32 @@ export class HostTreeDataProvider implements vscode.TreeDataProvider<Item> {
 
 export function registerTreeCommands(context: vscode.ExtensionContext, provider: HostTreeDataProvider, history: RemoteLocationHistory, logger: Logger) {
   context.subscriptions.push(
-    vscode.commands.registerCommand('atom-remote.connectFromTree', async (hostname: string) => {
-      logger.info('Connecting to host from tree: ' + hostname);
+
+    vscode.commands.registerCommand('atom-remote.connectFromTree', async (arg: Arg) => {
+      const hostname = getHostname(arg);
+      logger.info('Connect from tree: ' + hostname);
       await connectToHost(logger, history, hostname, () => provider.refresh());
     }),
 
-    vscode.commands.registerCommand('atom-remote.connectInCurrentWindow', async (arg: HostTreeItem | string) => {
-      const hostname = typeof arg === 'string' ? arg : arg.hostname;
-      const authority = 'atom-remote+' + hostname;
+    vscode.commands.registerCommand('atom-remote.reopenLocation', async (arg: Arg, location?: string) => {
+      const hostname = getHostname(arg);
+      const loc = location || getLocation(arg) || '/';
+      logger.info('Reopen: ' + hostname + loc);
       const uri = vscode.Uri.from({
         scheme: 'vscode-remote',
-        authority,
+        authority: 'atom-remote+' + hostname,
+        path: loc,
       });
-      logger.info('Connecting in current window: ' + uri.toString());
+      await vscode.commands.executeCommand('vscode.openFolder', uri, { forceNewWindow: true });
+    }),
+
+    vscode.commands.registerCommand('atom-remote.connectInCurrentWindow', async (arg: Arg) => {
+      const hostname = getHostname(arg);
+      logger.info('Connect in current: ' + hostname);
+      const uri = vscode.Uri.from({
+        scheme: 'vscode-remote',
+        authority: 'atom-remote+' + hostname,
+      });
       await vscode.commands.executeCommand('vscode.openFolder', uri, { forceNewWindow: false });
     }),
 

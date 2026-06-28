@@ -20,9 +20,15 @@
   ],
   "activationEvents": [
     "onCommand:atom-remote.connectToHost",
+    "onCommand:atom-remote.connectFromTree",
+    "onCommand:atom-remote.reopenLocation",
+    "onCommand:atom-remote.connectInCurrentWindow",
     "onCommand:atom-remote.disconnect",
     "onCommand:atom-remote.addHost",
     "onCommand:atom-remote.configureHosts",
+    "onCommand:atom-remote.refreshHosts",
+    "onCommand:atom-remote.deleteHistoryItem",
+    "onCommand:atom-remote.clearHostHistory",
     "onResolveRemoteAuthority:atom-remote",
     "onView:atomRemoteHosts"
   ],
@@ -59,6 +65,21 @@
         "title": "Atom Remote: Connect to Host..."
       },
       {
+        "command": "atom-remote.connectFromTree",
+        "title": "Connect in New Window",
+        "icon": "resources/connect.svg"
+      },
+      {
+        "command": "atom-remote.reopenLocation",
+        "title": "Reopen Folder",
+        "icon": "resources/folder.svg"
+      },
+      {
+        "command": "atom-remote.connectInCurrentWindow",
+        "title": "Connect in Current Window",
+        "icon": "resources/connect.svg"
+      },
+      {
         "command": "atom-remote.disconnect",
         "title": "Atom Remote: Disconnect"
       },
@@ -74,11 +95,7 @@
       },
       {
         "command": "atom-remote.refreshHosts",
-        "title": "Atom Remote: Refresh"
-      },
-      {
-        "command": "atom-remote.connectInCurrentWindow",
-        "title": "Connect in Current Window"
+        "title": "Refresh"
       },
       {
         "command": "atom-remote.deleteHistoryItem",
@@ -110,20 +127,28 @@
         },
         {
           "command": "atom-remote.connectInCurrentWindow",
-          "when": "viewItem == sshHost"
+          "when": "viewItem == sshHost",
+          "group": "1_connect"
         },
         {
           "command": "atom-remote.clearHostHistory",
-          "when": "viewItem == sshHost"
+          "when": "viewItem == sshHost",
+          "group": "2_manage"
         },
         {
-          "command": "atom-remote.connectFromTree",
+          "command": "atom-remote.reopenLocation",
           "when": "viewItem == sshHostLocation",
           "group": "inline"
         },
         {
+          "command": "atom-remote.connectInCurrentWindow",
+          "when": "viewItem == sshHostLocation",
+          "group": "1_connect"
+        },
+        {
           "command": "atom-remote.deleteHistoryItem",
-          "when": "viewItem == sshHostLocation"
+          "when": "viewItem == sshHostLocation",
+          "group": "2_manage"
         }
       ]
     },
