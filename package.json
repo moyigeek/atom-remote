@@ -1,0 +1,202 @@
+{
+  "name": "atom-remote",
+  "displayName": "Atom Remote",
+  "description": "Remote SSH development for RISC-V, LoongArch and other architectures via VSCodium server",
+  "version": "0.0.1",
+  "publisher": "atom-remote",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.120.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "enabledApiProposals": [
+    "resolvers",
+    "contribViewsRemote"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onCommand:atom-remote.connectToHost",
+    "onCommand:atom-remote.disconnect",
+    "onCommand:atom-remote.addHost",
+    "onCommand:atom-remote.configureHosts",
+    "onResolveRemoteAuthority:atom-remote",
+    "onView:atomRemoteHosts"
+  ],
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "atom-remote",
+          "title": "Atom Remote",
+          "icon": "resources/remote.svg"
+        }
+      ]
+    },
+    "views": {
+      "atom-remote": [
+        {
+          "type": "tree",
+          "id": "atomRemoteHosts",
+          "name": "SSH TARGETS"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "atomRemoteHosts",
+          "name": "Atom Remote (SSH)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "atom-remote.connectToHost",
+        "title": "Atom Remote: Connect to Host..."
+      },
+      {
+        "command": "atom-remote.disconnect",
+        "title": "Atom Remote: Disconnect"
+      },
+      {
+        "command": "atom-remote.addHost",
+        "title": "Atom Remote: Add New SSH Host...",
+        "icon": "resources/plus.svg"
+      },
+      {
+        "command": "atom-remote.configureHosts",
+        "title": "Atom Remote: Configure SSH Hosts...",
+        "icon": "resources/gear.svg"
+      },
+      {
+        "command": "atom-remote.refreshHosts",
+        "title": "Atom Remote: Refresh"
+      },
+      {
+        "command": "atom-remote.connectInCurrentWindow",
+        "title": "Connect in Current Window"
+      },
+      {
+        "command": "atom-remote.deleteHistoryItem",
+        "title": "Remove from History"
+      },
+      {
+        "command": "atom-remote.clearHostHistory",
+        "title": "Clear Host History"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "atom-remote.addHost",
+          "when": "view == atomRemoteHosts",
+          "group": "navigation"
+        },
+        {
+          "command": "atom-remote.configureHosts",
+          "when": "view == atomRemoteHosts",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "atom-remote.connectFromTree",
+          "when": "viewItem == sshHost",
+          "group": "inline"
+        },
+        {
+          "command": "atom-remote.connectInCurrentWindow",
+          "when": "viewItem == sshHost"
+        },
+        {
+          "command": "atom-remote.clearHostHistory",
+          "when": "viewItem == sshHost"
+        },
+        {
+          "command": "atom-remote.connectFromTree",
+          "when": "viewItem == sshHostLocation",
+          "group": "inline"
+        },
+        {
+          "command": "atom-remote.deleteHistoryItem",
+          "when": "viewItem == sshHostLocation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Atom Remote",
+      "properties": {
+        "remote.SSH.configFile": {
+          "type": "string",
+          "default": "",
+          "description": "The absolute file path to a custom SSH config file.",
+          "scope": "application"
+        },
+        "atom-remote.serverSource": {
+          "type": "string",
+          "default": "vscodium",
+          "enum": [
+            "vscodium"
+          ],
+          "description": "Source for remote server binaries"
+        },
+        "atom-remote.serverInstallPath": {
+          "type": "string",
+          "default": "~/.vscodium-server",
+          "description": "Remote path to install the VSCodium server"
+        },
+        "atom-remote.enableRiscv": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable RISC-V 64 architecture support"
+        },
+        "atom-remote.enableLoongarch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable LoongArch 64 architecture support"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "dependencies": {
+    "glob": "^13.0.6",
+    "ssh-config": "^5.1.0",
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "@types/ssh2": "^1.15.4",
+    "@types/vscode": "^1.120.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.5.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  }
+}
