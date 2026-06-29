@@ -4,6 +4,7 @@
   "description": "Remote SSH development for RISC-V, LoongArch and other architectures via VSCodium server",
   "version": "0.0.1",
   "publisher": "atom-remote",
+  "repository": {"url": "https://github.com/moyigeek/atom-remote"},
   "license": "MIT",
   "engines": {
     "vscode": "^1.120.0"

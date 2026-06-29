@@ -169,6 +169,19 @@ export class SSHConnection {
     });
   }
 
+  async sftpPut(localPath: string, remotePath: string): Promise<void> {
+    const localData = fs.readFileSync(localPath);
+    return new Promise((resolve, reject) => {
+      this.client.sftp((err, sftp) => {
+        if (err) { reject(err); return; }
+        const writeStream = sftp.createWriteStream(remotePath);
+        writeStream.on('error', (e: Error) => { sftp.end(); reject(e); });
+        writeStream.on('close', () => { sftp.end(); resolve(); });
+        writeStream.end(localData);
+      });
+    });
+  }
+
   async forwardOut(localPort: number, remoteHost: string, remotePort: number): Promise<net.Server> {
     return new Promise((resolve, reject) => {
       const server = net.createServer((localSocket) => {
